@@ -22,7 +22,7 @@ jobs:
 
       - name: Unpack project
         run: |
-          unzip -o EruditRuStore_v1_4.zip
+          unzip -o EruditRuStore_v1_5.zip
           ls -la EruditRuStore
 
       - name: Add Maven repositories
