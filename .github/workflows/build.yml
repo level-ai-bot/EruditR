@@ -32,7 +32,17 @@ jobs:
                   maven { url = uri("https://ads.maven.yandex.net/") }' \
             EruditRuStore/settings.gradle.kts
 
-          cat EruditRuStore/settings.gradle.kts
+      - name: Fix Java JVM target
+        run: |
+          cat >> EruditRuStore/app/build.gradle.kts <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+          EOF
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
