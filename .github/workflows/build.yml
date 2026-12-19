@@ -32,6 +32,40 @@ jobs:
                   maven { url = uri("https://ads.maven.yandex.net/") }' \
             EruditRuStore/settings.gradle.kts
 
+      - name: Fix project source
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+
+          p = Path("EruditRuStore/app/src/main/java/ru/erudit/crossword/MainActivity.kt")
+          s = p.read_text()
+
+          s = s.replace(
+              "ad.setAdSize(BannerAdSize.stickySize(this, widthDp))",
+              "ad.setAdSize(BannerAdSize.sticky(this, widthDp))"
+          )
+
+          s = s.replace(
+              "ad.setAdUnitId(getString(R.string.YANDEX_BANNER_ID))",
+              ""
+          )
+
+          s = s.replace(
+              "ad.loadAd(AdRequest.Builder().build())",
+              "ad.loadAd(AdRequest.Builder(getString(R.string.YANDEX_BANNER_ID)).build())"
+          )
+
+          s = s.replace(
+              "if (value.isNotEmpty()) e.background = rounded(if (value.first() == Color.TRANSPARENT) cream else cream, 5f)",
+              "if (value.isNotEmpty()) e.background = rounded(cream, 5f)"
+          )
+
+          p.write_text(s)
+          PY
+
+          grep -n "sticky\\|loadAd\\|Color.TRANSPARENT" \
+            EruditRuStore/app/src/main/java/ru/erudit/crossword/MainActivity.kt
+
       - name: Fix Java JVM target
         run: |
           cat >> EruditRuStore/app/build.gradle.kts <<'EOF'
