@@ -21,9 +21,10 @@ jobs:
           java-version: '17'
 
       - name: Unpack project
-        run: |
-          unzip -o EruditRuStore_v1_5.zip
-          ls -la EruditRuStore
+  run: |
+    mkdir EruditRuStore
+    unzip -o EruditRuStore_v1_5.zip -d EruditRuStore
+    ls -la EruditRuStore
 
       - name: Add Maven repositories
         run: |
