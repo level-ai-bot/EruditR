@@ -34,33 +34,47 @@ jobs:
                   maven { url = uri("https://ads.maven.yandex.net/") }' \
             EruditRuStore/settings.gradle.kts
 
-          cat EruditRuStore/settings.gradle.kts
-
-      - name: Fix project source
+      - name: Fix Yandex Ads
         run: |
-          python3 <<'PY'
-          from pathlib import Path
+          FILE="EruditRuStore/app/src/main/java/ru/erudit/crossword/MainActivity.kt"
 
-          p = Path(
-              "EruditRuStore/app/src/main/java/ru/erudit/crossword/MainActivity.kt"
-          )
+          sed -i 's/BannerAdSize\.stickySize(this, widthDp)/BannerAdSize.sticky(this, widthDp)/g' "$FILE"
 
-          s = p.read_text()
+          sed -i 's/ad\.setAdUnitId(getString(R\.string\.YANDEX_BANNER_ID))//g' "$FILE"
 
-          s = s.replace(
-              "ad.setAdSize(BannerAdSize.stickySize(this, widthDp))",
-              "ad.setAdSize(BannerAdSize.sticky(this, widthDp))"
-          )
+          sed -i 's/AdRequest\.Builder()\.build()/AdRequest.Builder(getString(R.string.YANDEX_BANNER_ID)).build()/g' "$FILE"
 
-          s = s.replace(
-              "ad.setAdUnitId(getString(R.string.YANDEX_BANNER_ID))",
-              ""
-          )
+          echo "Yandex Ads source fixed"
 
-          s = s.replace(
-              "ad.loadAd(AdRequest.Builder().build())",
-              "ad.loadAd(AdRequest.Builder(getString(R.string.YANDEX_BANNER_ID)).build())"
-          )
+      - name: Fix Java JVM target
+        run: |
+          cat >> EruditRuStore/app/build.gradle.kts <<'EOF'
 
-          s = s.replace(
-              "if (value.isNotEmpty() && value.first() == Color.TRAN
+          android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          }
+          EOF
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build APK
+        working-directory: EruditRuStore
+        run: |
+          gradle assembleDebug --no-daemon
+
+      - name: Check APK
+        run: |
+          ls -lh EruditRuStore/app/build/outputs/apk/debug/
+          test -f EruditRuStore/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: EruditR-APK
+          path: EruditRuStore/app/build/outputs/apk/debug/app-debug.apk
